@@ -30,16 +30,13 @@ jobs:
       - name: Unzip Project Files
         run: unzip -q RouterLab_Universal_Updated.zip -d .
 
-      - name: List files after unzip
-        run: ls -la
-
       - name: Build Debug APK
         run: gradle --no-daemon assembleDebug
-        working-directory: ./RouterLab_Universal_Updated
+        working-directory: ./RouterLab_Universal
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: routerlab-universal-debug-apk
-          path: RouterLab_Universal_Updated/app/build/outputs/apk/debug/app-debug.apk
+          path: RouterLab_Universal/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
