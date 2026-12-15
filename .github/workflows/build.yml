@@ -28,83 +28,16 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: "build-tools;35.0.0"
-
       - name: Unzip Project Files
         run: unzip -q RouterLab_Universal_Updated.zip -d .
 
-      - name: Build Release APK
-        run: gradle --no-daemon assembleRelease
+      - name: Build Debug APK
+        run: gradle --no-daemon assembleDebug
         working-directory: ./RouterLab_Universal
 
-      - name: Sign APK with stable key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          test -n "$KEYSTORE_BASE64" || {
-            echo "Missing GitHub secret: ANDROID_KEYSTORE_BASE64"
-            exit 1
-          }
-          test -n "$KEYSTORE_PASSWORD" || {
-            echo "Missing GitHub secret: ANDROID_KEYSTORE_PASSWORD"
-            exit 1
-          }
-          test -n "$KEY_ALIAS" || {
-            echo "Missing GitHub secret: ANDROID_KEY_ALIAS"
-            exit 1
-          }
-          test -n "$KEY_PASSWORD" || {
-            echo "Missing GitHub secret: ANDROID_KEY_PASSWORD"
-            exit 1
-          }
-
-          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-          test -n "$SDK" || {
-            echo "Android SDK path was not found"
-            exit 1
-          }
-
-          BUILD_TOOLS="$SDK/build-tools/35.0.0"
-          UNSIGNED_APK="RouterLab_Universal/app/build/outputs/apk/release/app-release-unsigned.apk"
-          ALIGNED_APK="$RUNNER_TEMP/routerlab-aligned.apk"
-          SIGNED_APK="$RUNNER_TEMP/RouterLab-Universal.apk"
-          KEYSTORE="$RUNNER_TEMP/routerlab-release.p12"
-
-          test -f "$UNSIGNED_APK" || {
-            echo "Unsigned Release APK was not found"
-            exit 1
-          }
-
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
-
-          "$BUILD_TOOLS/zipalign" -f 4 "$UNSIGNED_APK" "$ALIGNED_APK"
-
-          "$BUILD_TOOLS/apksigner" sign \
-            --ks "$KEYSTORE" \
-            --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass env:KEYSTORE_PASSWORD \
-            --key-pass env:KEY_PASSWORD \
-            --out "$SIGNED_APK" \
-            "$ALIGNED_APK"
-
-          "$BUILD_TOOLS/apksigner" verify --verbose "$SIGNED_APK"
-
-          mkdir -p RouterLab_Universal/app/build/outputs/apk/release
-          cp "$SIGNED_APK" \
-            RouterLab_Universal/app/build/outputs/apk/release/RouterLab-Universal.apk
-
-      - name: Upload signed APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: routerlab-universal-release-apk
-          path: RouterLab_Universal/app/build/outputs/apk/release/RouterLab-Universal.apk
+          name: routerlab-universal-debug-apk
+          path: RouterLab_Universal/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
