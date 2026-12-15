@@ -77,7 +77,7 @@ jobs:
           UNSIGNED_APK="RouterLab_Universal/app/build/outputs/apk/release/app-release-unsigned.apk"
           ALIGNED_APK="$RUNNER_TEMP/routerlab-aligned.apk"
           SIGNED_APK="$RUNNER_TEMP/RouterLab-Universal.apk"
-          KEYSTORE="$RUNNER_TEMP/routerlab-release.jks"
+          KEYSTORE="$RUNNER_TEMP/routerlab-release.p12"
 
           test -f "$UNSIGNED_APK" || {
             echo "Unsigned Release APK was not found"
