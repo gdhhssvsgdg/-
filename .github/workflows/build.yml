@@ -30,9 +30,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Install Android build tools
-        run: sdkmanager "build-tools;35.0.0"
+        with:
+          packages: "build-tools;35.0.0"
 
       - name: Unzip Project Files
         run: unzip -q RouterLab_Universal_Updated.zip -d .
